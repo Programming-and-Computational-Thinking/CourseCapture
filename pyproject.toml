@@ -1,13 +1,17 @@
 [project]
-name = "CHANGE-ME"
+name = "coursecapture"
 version = "0.1.0"
-description = "A minimal Python project template."
+description = "Plan a semester from UniLU course captures."
 requires-python = ">=3.15"
 # Runtime dependencies. Add them with `uv add <package>`.
-dependencies = []
-
-[project.scripts]
-change-me = "change_me.cli:main"
+dependencies = [
+    "icalendar>=7.3.2",
+    "pillow>=13.0.0",
+    "pypdfium2>=5.15.2",
+    "pytesseract>=0.3.13",
+    "streamlit>=1.68.0",
+    "tzdata>=2026.6",
+]
 
 [build-system]
 requires = ["uv_build>=0.9,<0.14"]
@@ -18,7 +22,7 @@ build-backend = "uv_build"
 exclude-newer = "3 weeks"
 
 [tool.uv.build-backend]
-module-name = "change_me" # the project name `CHANGE-ME` does not match it
+module-name = "coursecapture"
 
 [dependency-groups]
 dev = [
@@ -89,7 +93,7 @@ addopts = [
 ]
 
 [tool.coverage.run]
-source = ["change_me"]
+source = ["coursecapture"]
 branch = true
 
 [tool.coverage.report]
@@ -97,9 +101,14 @@ fail_under = 80
 exclude_also = ["if TYPE_CHECKING:"]
 
 [tool.importlinter]
-root_package = "change_me"
+root_package = "coursecapture"
 
 [[tool.importlinter.contracts]]
-name = "The CLI layer sits on top of the core layer"
+name = "Keep the interface above independent processing modules"
 type = "layers"
-layers = ["change_me.cli", "change_me.core"]
+layers = [
+    "coursecapture.app",
+    "coursecapture.ocr | coursecapture.interpret | coursecapture.export",
+    "coursecapture.planning",
+    "coursecapture.model",
+]

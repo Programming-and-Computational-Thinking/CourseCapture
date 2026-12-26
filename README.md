@@ -1,75 +1,70 @@
-# CHANGE-ME
+# CourseCapture
 
-A minimal Python project template.
+CourseCapture erstellt aus vollständigen UniLU-Kursseiten einen persönlichen Semesterplan.
+Die deutschsprachige Streamlit-App verarbeitet Dateien lokal. Die Planung bleibt nur
+in der laufenden Sitzung erhalten. Ein Neuladen der Seite kann sie löschen.
 
-## Layout
+## Einrichtung
 
-```text
-src/change_me/   package source code
-tests/           pytest tests
-examples/        demo files that break each tool on purpose
-```
+Installiere [uv](https://docs.astral.sh/uv/) und Tesseract 5 mit deutschen und
+englischen Sprachdaten. Python 3.15 und die Python-Pakete verwaltet uv.
 
-## Quick start
+- **macOS mit Homebrew** – `brew install uv tesseract tesseract-lang`
+- **Windows** – Installiere uv und eine [Windows-Ausgabe von Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html).
+  Wähle Deutsch und Englisch aus und ergänze den Ordner mit `tesseract.exe`
+  im Benutzer-PATH. Öffne danach ein neues Terminal.
 
-1. Install [uv](https://docs.astral.sh/uv/).
-
-2. Rename the template. The template name is `change-me` (package
-   `change_me`). The commands below use `my-project` (package `my_project`)
-   as the new name. Replace both with your own name:
-
-   ```sh
-   mv src/change_me src/my_project
-   grep -rlE 'change_me|change-me|CHANGE-ME' --exclude=uv.lock . \
-     | xargs sed -i '' -e 's/change_me/my_project/g' \
-         -e 's/change-me/my-project/g' -e 's/CHANGE-ME/my-project/g'
-   ```
-
-   On Linux, use `sed -i` instead of `sed -i ''`.
-
-3. Install the dependencies:
-
-   ```sh
-   uv sync
-   ```
-
-4. Run all the checks:
-
-   ```sh
-   make check
-   ```
-
-5. Add code:
-   - Put modules in `src/my_project/`, for example `src/my_project/greet.py`.
-   - Import with the full package path: `from my_project.greet import hello`.
-   - Put tests in `tests/`, in files that start with `test_`.
-   - Add a runtime dependency with `uv add <package>`.
-   - Add a dev tool with `uv add --dev <package>`.
-
-6. Run the code:
-
-   ```sh
-   make run ARGS="2 3"     # prints 5
-   uv run my-project 2 3   # the same without make
-   ```
-
-   To change the command, edit `[project.scripts]` in `pyproject.toml`.
-
-## Develop
-
-Run `make` to list the targets. Each target runs one of these commands:
+Im Stammverzeichnis des Repositorys ausführen. In der Sprachliste müssen
+`deu` und `eng` stehen.
 
 ```sh
-uv run ruff check .            # lint
-uv run ruff format .           # format
-uv run basedpyright            # type check
-uv run lint-imports            # check the import contracts
-uv run pytest                  # tests + coverage report (coverage.xml)
+tesseract --list-langs
+uv sync --locked
+uv run streamlit run src/coursecapture/app.py --server.address 127.0.0.1
 ```
 
-`uv run pytest` fails when the coverage of `change_me` drops below 80 %
-(`[tool.coverage.report]` in `pyproject.toml`).
+Mit Make stehen auch `make install` und `make run` zur Verfügung.
+Im Browser [127.0.0.1:8501](http://127.0.0.1:8501) öffnen. Mit Strg+C im Terminal beenden.
 
-## Examples
+## Planung
 
-`examples/README.md` shows each tool on a file with planted problems.
+1. Links eine oder mehrere Dateien hochladen. Pro Kurs eine vollständige PNG-
+   oder PDF-Aufnahme verwenden. Mehrseitige PDFs sind möglich. Identische Dateien
+   werden innerhalb einer Sitzung nur einmal eingelesen.
+2. Unter **Angaben & Quellen** den gewählten Kurs mit der Vorschau vergleichen.
+   OCR kann Räume verwechseln und Termine übersehen. Zellen per Doppelklick
+   bearbeiten. **Berücksichtigen?** schliesst einen Termin in die Planung ein.
+   **Prüfung?** kennzeichnet ihn im Semesterplan und in beiden Exporten.
+   Stimmen alle ausdrücklich genannten Abschlussoptionen im Credit-Wert überein,
+   übernimmt die App diesen Wert. Bei offenen Credits die Abschlussform mit
+   der Quelle abgleichen und den passenden Wert eintragen. Vor einem
+   Kurswechsel **Änderungen übernehmen** drücken.
+3. Links Kurse an- und abwählen. Unter **Semesterplan & Export** die Kurse
+   vergleichen und **Überschneidungen prüfen** drücken. Damit werden beide
+   Downloads freigegeben und die Konflikte bei Änderungen neu berechnet.
+   Ungültige Zeiten oder Daten vorher korrigieren oder den Termin ausschliessen.
+   Gültige Überschneidungen sind erlaubt. Ohne eingeschlossene Termine ist
+   nur die CSV verfügbar.
+4. ICS in einen Kalender importieren. Schweizer Ortszeiten werden für jedes
+   Datum nach UTC umgerechnet. CSV bei Bedarf mit UTF-8 und Semikolon als
+   Trennzeichen öffnen. Termine stehen zeilenweise in einer Zelle pro Kurs.
+
+## Entwicklung
+
+`make check` führt alle Prüfungen aus. Ohne Make sind dieselben Schritte möglich.
+
+```sh
+uv run ruff check .
+uv run ruff format --check .
+uv run basedpyright
+uv run lint-imports
+uv run pytest
+```
+
+Die Tests verwenden kleine Beispieldaten und ersetzen den externen OCR-Aufruf.
+Sie benötigen weder die Originalaufnahmen noch eine Tesseract-Installation.
+Die Typdefinitionen in `typings/` beschreiben die verwendeten Aufrufe von
+Bibliotheken mit fehlenden oder unvollständigen Typangaben.
+
+Diese Ausgangsversion wurde mit KI-Unterstützung erstellt. Die fachliche
+Abnahme einschliesslich Tabellen- und Kalenderimport übernimmt das Projektteam.
