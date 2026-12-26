@@ -518,7 +518,7 @@ Umsetzung stützen wir uns auf die offiziellen Dokumentationen von
 
 Der Architekturentwurf orientiert sich an den vom Dozenten empfohlenen C4-Darstellungen [System Context](https://c4model.com/diagrams/system-context) und [Container](https://c4model.com/diagrams/container). Für CourseCapture stellen wir die funktionalen Bereiche innerhalb einer Anwendung dar.
 
-Die [Feldübersicht](capture-field-map.md), die [OCR-Experimente](ocr-experiments.md), das [Streamlit-Experiment](streamlit-experiment.md), die [Sichtung verwandter Projekte](reference-review.md) und der [bisherige Arbeitsablauf](workflow.md) dokumentieren die Vorarbeiten.
+Die [Feldübersicht](capture-field-map.md), die [OCR-Experimente](ocr-experiments.md), das [Streamlit-Experiment](streamlit-experiment.md) und der [bisherige Arbeitsablauf](workflow.md) dokumentieren die Vorarbeiten.
 
 ---
 

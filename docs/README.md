@@ -11,6 +11,6 @@ In der [Capture Field Map](capture-field-map.md) halten wir fest, welche Angaben
 
 ## Vorarbeiten
 
-Der [ursprüngliche Arbeitsplan](workflow.md) dokumentiert die Überlegungen vor V3. Die [Sichtung verwandter Projekte](reference-review.md), die [OCR-Experimente](ocr-experiments.md) und das [Streamlit-Experiment](streamlit-experiment.md) erläutern die Grundlagen der Werkzeugwahl.
+Der [ursprüngliche Arbeitsplan](workflow.md) dokumentiert die Überlegungen vor V3. Die [OCR-Experimente](ocr-experiments.md) und das [Streamlit-Experiment](streamlit-experiment.md) erläutern die Grundlagen der Werkzeugwahl.
 
 Die ursprünglichen Kursaufnahmen, Experimente und deren Ergebnisse sowie frühere Spezifikationen werden separat aufbewahrt.
