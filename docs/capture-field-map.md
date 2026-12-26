@@ -149,6 +149,10 @@ Each row below refers to one source field. The course title sits above the table
     no Anmeldung or Voraussetzungen row. These are differences in which rows
     appear, not different page layouts and we decided not to use them anyway, because we don't consider them part of our core functionality.
 
+12. **Exam not recognized in once case.**
+For the course "Introduction to Statistics for the Social Sciences" (https://portal.unilu.ch/details?code=HS261580) the exam was not recognized as such. The brackets indictating the exam "(Prüfung)" were added to the location in the semester plan table. No tick was made in the exam column
+     
+
 ## Further observations and ideas following Specification V2
 
 We use this section to collect relevant observations and ideas that arise throughout the further development and testing of CourseCapture. This gives all team members a common place to record findings, share suggestions and consider possible improvements.
