@@ -29,8 +29,8 @@ check: ## Run all the checks
 	uv run lint-imports
 	uv run pytest
 
-run: ## Run the CLI, for example: make run ARGS="2 3"
-	uv run change-me $(ARGS)
+run: ## Start CourseCapture locally
+	uv run streamlit run src/coursecapture/app.py --server.address 127.0.0.1 $(ARGS)
 
 clean: ## Delete the caches and the build output
 	rm -rf .pytest_cache .ruff_cache .import_linter_cache .coverage coverage.xml dist
