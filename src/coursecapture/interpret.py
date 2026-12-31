@@ -103,7 +103,7 @@ def assessment_details(text: str) -> tuple[str, float | None]:
     return text, values.pop() if len(values) == 1 else None
 
 
-EXAM = re.compile(r"\((?:Prüfung|Exam|Examination)\)", re.I)
+EXAM = re.compile(r"\((?:Pr[üu]fung|Exam|Examination)\)", re.I)
 
 
 def _appointment(number: int, line: str) -> Appointment:

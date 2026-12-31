@@ -154,3 +154,20 @@ def test_bad_upload(name: str) -> None:
     """Reject invalid captures with a readable diagnostic."""
     with pytest.raises(ValueError, match="nicht lesbar"):
         _ = scan(b"broken", name)
+
+
+def test_exam_marker_without_umlaut() -> None:
+    """Recognise the exam marker when OCR drops the umlaut."""
+
+    words = [
+        Word("Termin/e", 0, 0, 100, 20),
+        Word("16.12.2026", 300, 0, 100, 20),
+        Word("12:15-14:15", 420, 0, 100, 20),
+        Word("Uhr,", 540, 0, 40, 20),
+        Word("HS", 600, 0, 30, 20),
+        Word("10", 640, 0, 30, 20),
+        Word("(Prufung)", 690, 0, 100, 20),
+    ]
+    appointment = interpret([Page(1, 1000, 1000, words)]).appointments[0]
+    assert appointment.exam
+    assert appointment.location == "HS 10"
