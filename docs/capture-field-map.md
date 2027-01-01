@@ -255,9 +255,25 @@ Compare readability and independent testability with the additional functions an
 
 <a name="potential-additions"></a>
 
-### A14 - The app cannot interpret "wöchentlich" date entries
+#### A14 - The app cannot interpret "wöchentlich" date entries
 The app is currently not able to interpret date entries which read "weekly from [first date and place] instead of listing every course date. In these cases the app only takes the first date which is spelled out and ignores all the following course date which are implied by the "weekly". Examples of classes which were misread in this manner are the following: https://portal.unilu.ch/details?code=HS261635 and https://portal.unilu.ch/details?code=HS261293. 
 
+#### A15 – Broader recognition of German special characters
+
+During the investigation of A07, Ferdinand identified that Tesseract recognised «Prüfung» as «Prufung». While his adjustment to the interpretation logic accommodates both representations, this raises the question of whether similar recognition errors could also affect other parts of our application.
+
+A constructed test using «Frühjahrssemester 2026» and «Fruhjahrssemester 2026» incorrectly triggered a mixed-semester warning. This particular problem can only occur if OCR recognises the same semester inconsistently across different captures. If the umlaut is consistently recognised or consistently omitted, the comparison still produces the correct result.
+
+Although we have yet to encounter this specific case in practice, A04 already demonstrated inconsistent recognition of identical room designations («HS 5» and «HS5») even within a single capture. Similar inconsistencies involving special characters therefore appear plausible.
+
+**Consider:**
+
+- Investigate the underlying causes of differences in OCR results across captures and installations. The missing umlaut in «Prüfung» has so far only been observed by Ferdinand. Comparing identical captures across Ferdinand's, Lea's and Justin's systems could help determine whether differences originate from the captures themselves or the respective OCR environments.
+- Distinguish between recognition errors affecting displayed information (e.g. «Müller» → «Muller», functionally irrelevant to semester planning) and those affecting application logic (e.g. examination recognition and semester comparison).
+- Consider standardising semester descriptions for comparison within `evaluate()` while preserving the original recognised information.
+- Include an automated test covering equivalent semester descriptions and genuinely different semesters.
+
+**Related to:** A04 and A07.
 
 #### Potential additional functionality
 
