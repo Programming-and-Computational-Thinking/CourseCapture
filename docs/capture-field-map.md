@@ -149,53 +149,119 @@ Each row below refers to one source field. The course title sits above the table
     no Anmeldung or Voraussetzungen row. These are differences in which rows
     appear, not different page layouts and we decided not to use them anyway, because we don't consider them part of our core functionality.
 
-## Further observations and ideas following Specification V2
+## Further observations, design decisions and project review
 
-We use this section to collect relevant observations and ideas that arise throughout the further development and testing of CourseCapture. This gives all team members a common place to record findings, share suggestions and consider possible improvements.
+Following Specification V2, we extended our initial investigation to collect observations and ideas arising throughout the further specification, implementation, testing and review of CourseCapture.
 
-### Observations
+This section provides a shared place for the team to document relevant findings, identify implementation decisions, discuss potential improvements and collect questions for our project meetings.
 
-Observations may arise from further examination of the source material, working with the code, testing or using the application. They can support previous decisions, clarify existing requirements or highlight problems that need to be addressed to fulfil them. We focus on observations that are worth sharing with the team or retaining for future reference. Obvious mistakes that can simply be corrected during development do not need to be recorded here.
+The entries reflect our understanding at the time of writing. Observations and proposed alternatives do not automatically imply that changes are necessary. We subsequently assess their practical value, complexity and relevance to our project.
 
-12. **The user could select/upload courses from different semesters.**
+Obvious mistakes that can simply be corrected during development do not need to be recorded here.
 
-    The Unsupervised Machine Learning capture illustrates the practical value of checking whether selected courses belong to the same semester, as specified in requirement 6 of V2. Even when browsing the university's course catalogue with a particular semester in mind, students could inadvertently capture a course from another semester.
+| Section | Purpose |
+|---|---|
+| A | Observations, limitations and potential improvements |
+| B | Independent AI implementation decisions |
+| C | Deviations from course concepts and conventions |
+| D | Questions and discussion points for Kai |
+| E | Requirements and deviation review |
 
-    In this example, the page selector shows Herbstsemester 2026 while the Semester row in the course table gives Frühjahrssemester 2026. We use the table value. Selecting this course alongside an HS2026 course should trigger a mixed-semester warning.
+<a name="observations"></a>
 
-13. **Alternating background colours may help identify table row boundaries.**
+### A – Observations and potential improvements
 
-    During our discussion of the interfaces between text recognition and interpretation, we observed that the UniLU course tables use alternating grey and white backgrounds for consecutive fields. A field containing several lines, such as Termin/e, retains the same background throughout its contents.
+Here we collect relevant findings from examining course captures, working with the code, testing and using the application. These may support existing requirements, reveal limitations or suggest improvements. Ideas for additional functionality can also arise independently of specific observations.
 
-    A preliminary AI-assisted investigation detected alternating background regions on the first page of all 19 collected PDFs and in the additional PNG. In the four reference PDFs, all 41 previously recognised appointment dates fell within the background regions containing their respective Termin/e labels.
+#### A01 – Differing semester information confirms the relevance of mixed-semester warnings
 
-    As the page images are already available during processing, we could use the existing image processing capabilities to examine these background transitions without introducing additional tools. This could simplify the identification of field boundaries, particularly for fields containing several lines.
+The Unsupervised Machine Learning capture illustrates the practical value of checking whether selected courses belong to the same semester, as specified in requirement 6 of V2. Even when browsing the university's course catalogue with a particular semester in mind, students could inadvertently capture a course from another semester.
 
-    Whether this approach actually simplifies interpretation remains to be assessed during implementation. If the recognised words and their positions already allow a straightforward and reliable interpretation, we see little reason to introduce additional processing solely for increased robustness. A more extensive project could investigate whether combining both sources of information improves reliability across different capture variations.
+In this example, the page selector shows Herbstsemester 2026 while the Semester row in the course table gives Frühjahrssemester 2026. We use the table value. Selecting this course alongside an HS2026 course should trigger a mixed-semester warning.
 
-14. **Line breaks can affect credit interpretation.**
+#### A02 – Alternating background colours may help identify table row boundaries
 
-    In a constructed example, CourseCapture recognised 6 credits when «/ 6 Credits» started on a new line after «Written exam». When we placed the line break between «6» and «Credits», the value remained open. Students can check the assessment text against the source and enter the value manually.
+During our discussion of the interfaces between text recognition and interpretation, we observed that the UniLU course tables use alternating grey and white backgrounds for consecutive fields. A field containing several lines, such as Termin/e, retains the same background throughout its contents.
 
-15. **OCR can produce inconsistent spacing in room names.**
+A preliminary AI-assisted investigation detected alternating background regions on the first page of all 19 collected PDFs and in the additional PNG. In the four reference PDFs, all 41 previously recognised appointment dates fell within the background regions containing their respective Termin/e labels.
 
-    The Causal Analysis PDF shows the same room for nine appointments. Tesseract returned «HS 5» four times and «HS5» five times. CourseCapture preserved both spellings. The room remained identifiable in all nine cases.
+As the page images are already available during processing, we could use the existing image processing capabilities to examine these background transitions without introducing additional tools. This could simplify the identification of field boundaries, particularly for fields containing several lines.
 
-16. **Long assessment descriptions can be cut off in the course overview.**
+Whether this approach actually simplifies interpretation remains to be assessed during implementation. If the recognised words and their positions already allow a straightforward and reliable interpretation, we see little reason to introduce additional processing solely for increased robustness. A more extensive project could investigate whether combining both sources of information improves reliability across different capture variations.
 
-    For Causal Analysis and its tutorial, the assessment alternatives exceed the available row height. Increasing the height of every row would make it harder to compare several courses at a glance. The full text remains available under «Angaben & Quellen».
+**Subsequent observation:** The AI-generated base case reconstructs the table using recognised words and their positions without considering background colours. We can still investigate the potential benefits of this alternative during further development.
 
-17. **The Credits field can partially hide a newly entered value.**
+*The original implementation prompt in V3 refers to A02 as observation 13.*
 
-    When we entered 0 for the previously unresolved Ethics credits, the clear button appeared alongside the minus and plus buttons, leaving part of the decimal value hidden. When we later entered 2, the clear button was absent and «2.00» was fully visible. Both values were applied correctly.
+#### A03 – Line breaks can affect credit interpretation
 
-### Potential additions
+In a constructed example, CourseCapture recognised 6 credits when «/ 6 Credits» started on a new line after «Written exam». When we placed the line break between «6» and «Credits», the value remained open. Students can check the assessment text against the source and enter the value manually.
 
-Ideas for additional functionality or improvements may arise from our observations or independently. This also includes ideas that could add value to existing functionality even where it already sufficiently fulfils its intended purpose.
+#### A04 – OCR can produce inconsistent spacing in room names
 
-Our initial implementation focuses on fulfilling the core requirements defined in V2. We can subsequently assess potential additions based on their practical value, the effort and complexity involved and the time available.
+The Causal Analysis PDF shows the same room for nine appointments. Tesseract returned «HS 5» four times and «HS5» five times. CourseCapture preserved both spellings. The room remained identifiable in all nine cases.
 
-The following list also includes ideas previously discussed in our specifications and initial investigation.
+#### A05 – Long assessment descriptions can be cut off in the course overview
+
+For Causal Analysis and its tutorial, the assessment alternatives exceed the available row height. Increasing the height of every row would make it harder to compare several courses at a glance. The full text remains available under «Angaben & Quellen».
+
+#### A06 – The Credits field can partially hide a newly entered value
+
+When we entered 0 for the previously unresolved Ethics credits, the clear button appeared alongside the minus and plus buttons, leaving part of the decimal value hidden. When we later entered 2, the clear button was absent and «2.00» was fully visible. Both values were applied correctly.
+
+#### A07 – Recognition of examination appointments
+
+Ferdinand reported in PR #3 that CourseCapture included the examination marker in the location and left «Prüfung?» unchecked for Introduction to Statistics for the Social Sciences. A separate capture of the same course worked correctly.
+
+In a constructed example, adding a single space before the closing bracket in `(Prüfung )` reproduced the behaviour. We still need to compare Ferdinand's original file on both systems to establish what happened in his case. Consider whether the interpretation should tolerate additional whitespace and cover this variation in an automated test.
+
+#### A08 – Inconsistent examination information across source fields
+
+For the examination on 16 December 2026 in the same course (HS261580), Termin/e gives 12:15–14:15, while Weitere Daten and Leistungsnachweis both give 12:15–13:45. Weitere Daten also lists two re-examinations in February 2027.
+
+CourseCapture uses Termin/e. This example shows why students may need to check the additional information even when the application reads the appointment correctly.
+
+#### A09 – Excluding apparently empty PDF pages
+
+Tesseract recognised no words on the second page of the International Macroeconomics capture. Could we use this as a simple indication that an additional page can be skipped during further processing and left out of the preview?
+
+A failed OCR attempt could produce the same result. Hiding the page would also remove the student's opportunity to check it and would require revisiting V3's multipage preview requirement.
+
+#### A10 – Docstring quality and course alignment
+
+Many functions have a single-sentence docstring. For more complex functions, it can be difficult to tell which inputs they expect, what they guarantee and how they handle incomplete data.
+
+Each team member could review the functions in their area using the template's Google-style examples and Lecture 4's distinction between assumptions and guarantees. Keep simple descriptions where they already explain the behaviour adequately. See C03.
+
+#### A11 – Distribution of functionality between classes and standalone functions
+
+Our classes mainly hold data. Standalone functions perform most operations on them. Consider storing the date and times in `Appointment` as Python `date` and `time` values, using `None` for missing or invalid values. Conversion would happen during interpretation and when students apply edits.
+
+Could methods for datetime conversion, interval validation or overlap detection make a separate `Event` unnecessary? Compare the effect on editing, planning and export before deciding whether this simplifies the application overall. See B02, C02 and D01.
+
+#### A12 – Automatic conflict detection and integration into `Plan`
+
+Students currently activate «Überschneidungen prüfen» before either download becomes available. After that first click, CourseCapture automatically recalculates conflicts when the selection or applied information changes.
+
+We could provide immediate feedback by calling `conflicts(events)` inside `evaluate()` from the start. Keeping `conflicts()` separate allows independent testing. A dedicated `plan.conflicts` list lets us confirm that no conflicts exist even when other notices are present.
+
+This would remove the button and its session flag. Display conflicts clearly before both downloads, allow valid overlaps and keep both exports blocked for invalid included appointments. Assess visual clutter and update the planning and interface tests if adopted. This would deliberately revise requirement 6 of V3 and the follow-up instructions.
+
+#### A13 – Further decomposition of `evaluate()`
+
+The function currently calculates credits, checks semesters and missing information, validates appointments and creates events. It could coordinate smaller functions such as `calculate_credits()`, `course_notices()` and `prepare_events()`. A helper such as `_time_interval()` could reuse `_local_time()` for both endpoints.
+
+Compare readability and independent testability with the additional functions and any repeated passes over the selection. Avoid splitting individual conditions into separate functions without a clear benefit. Consider A11 and A12 together with this proposal.
+
+<a name="potential-additions"></a>
+
+### A14 - The app cannot interpret "wöchentlich" date entries
+The app is currently not able to interpret date entries which read "weekly from [first date and place] instead of listing every course date. In these cases the app only takes the first date which is spelled out and ignores all the following course date which are implied by the "weekly". Examples of classes which were misread in this manner are the following: https://portal.unilu.ch/details?code=HS261635 and https://portal.unilu.ch/details?code=HS261293. 
+
+
+#### Potential additional functionality
+
+Here we collect ideas for functionality extending beyond our established core requirements. This includes potential additions identified during our initial project preparation and subsequent development. We can assess them based on their practical value, the effort and complexity involved and the time available.
 
 - **Warn users about potentially duplicated courses.** As already suggested in observation 9, we could alert users when they upload multiple courses with the same title.
 
@@ -212,3 +278,75 @@ The following list also includes ideas previously discussed in our specification
 - **Contact lecturers directly.** Clicking a contact address in the course information could open the student's email application with the recipient already entered.
 
 - **Compare the course selection with a recommended study plan (Musterstudienplan).** Students could identify which compulsory requirements their selection covers and which remain outstanding. This would require additional information about study regulations and individual study progress. As discussed in V2, we consider this more suitable for a larger project.
+
+### B – Implementation decisions made independently by the AI
+
+Here we identify significant decisions the AI made when generating the base case in areas where our specifications and implementation instructions deliberately left room for independent solutions. We collect our thoughts on their purpose, practical benefits, limitations and possible alternatives.
+
+#### B01 – Separation of `Capture` and `Course`
+
+`Capture` holds the filename, previews and editor revision alongside a reference to the current `Course`. Keeping these details outside `Course` allows planning and testing to work with course and appointment information alone.
+
+For example, `sample()` in `test_planning.py` constructs a course without loading a PDF, running OCR or starting Streamlit. Combining everything in `Course` would also expose these unrelated details to planning code. This illustrates decomposition, abstraction and independent testing.
+
+#### B02 – Separation of `Appointment`, `Event` and `Plan`
+
+| Class | Responsibility |
+|---|---|
+| `Appointment` | Holds editable appointment information, including the date and times as text. |
+| `Event` | Links a course and appointment to the timezone-aware start and end values validated by `evaluate()`. |
+| `Plan` | Collects selected courses, valid events, credits, notices and errors for the current selection. |
+
+The two overlapping International Macroeconomics appointments on 14 December 2026 illustrate the benefit. The same prepared datetime values support chronological ordering, calculation of the exact overlap and calendar export.
+
+The applied course information remains authoritative. Each event references existing objects but stores calculated times. If the underlying times change, those calculated values can become outdated. CourseCapture rebuilds the plan and events after applied changes. This illustrates how mutability and shared references affect the design.
+
+`Plan` groups related results and could also support A12 and A13. Compare `Event` with the typed attributes and methods proposed in A11. Preserving invalid time strings offers little benefit on its own, and credits already belong to the course independently of appointment selection.
+
+### C – Observed deviations from course concepts and conventions
+
+Here we collect implementation approaches that differ from the programming conventions taught in the lectures or extend beyond the concepts explicitly covered in the course. We can subsequently assess their suitability, our understanding of them and whether closer alignment with the course would be beneficial.
+
+#### C01 – Use of dataclasses
+
+The lectures demonstrate classes with explicitly written constructors and methods. Our data model uses `@dataclass`, which generates methods such as `__init__()` automatically. We should be able to explain what Python generates and assess how much repetitive code this saves. See D01.
+
+#### C02 – Direct attribute access and modification
+
+Lecture 9 recommends getters and setters for accessing data attributes from outside a class. Our implementation reads and modifies attributes directly, for example when changing `course.selected`.
+
+Compare keeping public attributes, introducing getters and setters throughout, and encapsulating selected operations. For example, `Capture.apply_course()` could combine course replacement with revision updates, `Course.included_appointments()` could centralise filtering, and `Event.overlap()` could separate interval comparison from message formatting. See A11 and D01.
+
+#### C03 – Docstring conventions and function specifications
+
+Lecture 4 describes function specifications as contracts covering assumptions and guarantees. The original GitHub template illustrates Google-style docstrings with explicit `Args` and `Returns` sections. The base case passed the configured Ruff checks, but several short docstrings leave important behaviour unexplained. See A10.
+
+### D – Questions and discussion points for Kai
+
+Here we collect questions arising during our project work that would benefit from clarification or discussion with Kai. Where relevant, we reference the corresponding observations and subsequently record the outcome of our discussion.
+
+#### D01 – Expectations regarding getters, setters and dataclasses
+
+> In der Vorlesung wird empfohlen, ausserhalb einer Klasse ausschliesslich über Getter- und Setter-Methoden auf Attribute zuzugreifen. Unsere KI-generierte Ausgangsversion verwendet Python-Dataclasses mit direktem Attributzugriff. Was haltest du davon? Ewartest du eine konsequente Umsetzung der Getter- und Setter-Konvention oder wäre es auch sinnvoll, einfache Datenattribute direkt zugänglich zu lassen und gezielt relevante Operationen in Methoden zu sammeln, also eine Mischform zu machen. Vollständig getter setter macht irgendwie keinen sinn (viel mehr lines ohne Mehrwert) und funktioniert gar nicht vollständig (frozen=True) und wäre mit einigem an Aufwand verbunden
+
+D03 - 
+>
+D04 - 
+>
+D05 - 
+>
+D06 - 
+>
+D07 - 
+>
+D08 - 
+>
+
+Related entries include A11, B02, C01 and C02.
+
+### E – Requirements and deviation review
+
+Here we will record the findings of a systematic AI comparison of the implementation with the requirements and decisions established in Specification V3 and the accompanying implementation instructions.
+
+This includes functional requirements, architecture and interfaces, explicitly prescribed data handling, technology choices, repository conventions, course alignment and testing requirements. We will consider both the initial implementation prompt and the targeted follow-up instructions.
+
