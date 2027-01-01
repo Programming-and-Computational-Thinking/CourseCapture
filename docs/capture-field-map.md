@@ -255,6 +255,10 @@ Compare readability and independent testability with the additional functions an
 
 <a name="potential-additions"></a>
 
+### A14 - The app cannot interpret "wöchentlich" date entries
+The app is currently not able to interpret date entries whih read "weekly from [first date and place] instead of listing every course date. In these cases the app only takes the first date which is spelled out and ignores all the following course date which are implied by the "weekly"
+
+
 #### Potential additional functionality
 
 Here we collect ideas for functionality extending beyond our established core requirements. This includes potential additions identified during our initial project preparation and subsequent development. We can assess them based on their practical value, the effort and complexity involved and the time available.
