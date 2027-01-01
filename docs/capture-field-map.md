@@ -191,6 +191,8 @@ Whether this approach actually simplifies interpretation remains to be assessed 
 
 **Subsequent observation:** The AI-generated base case reconstructs the table using recognised words and their positions without considering background colours. We can still investigate the potential benefits of this alternative during further development.
 
+**Decision:** Retain the position-based reconstruction used in the AI-generated base case. The existing approach has proven effective on our reference material, and we have not identified a simplification that would justify introducing additional processing based on background colours. The successful extraction of course information from additional PDFs without alternating background colours provides a further argument for retaining the current approach (A16).
+
 *The original implementation prompt in V3 refers to A02 as observation 13.*
 
 #### A03 – Line breaks can affect credit interpretation
@@ -200,6 +202,14 @@ In a constructed example, CourseCapture recognised 6 credits when «/ 6 Credits�
 #### A04 – OCR can produce inconsistent spacing in room names
 
 The Causal Analysis PDF shows the same room for nine appointments. Tesseract returned «HS 5» four times and «HS5» five times. CourseCapture preserved both spellings. The room remained identifiable in all nine cases.
+
+An inspection of the underlying OCR output showed that Tesseract sometimes recognises the room designation as a single word (`HS5`) and sometimes as two separate words (`HS` and `5`). Our reconstruction joins individual words with spaces, resulting in the observed difference.
+
+During our initial investigation of A07, we considered whether similar inconsistencies could affect examination recognition. In a constructed example, introducing a single space before the closing bracket in `(Prüfung )` prevented recognition of the examination marker.
+
+Using AI assistance, we executed the existing OCR and interpretation functions on our 30 available captures and programmatically examined the reconstructed appointment lines for examination markers and entries without recognisable dates. We did not identify an occurrence of this particular spacing variation. We did not independently verify every extracted appointment against its source.
+
+**Decision:** Retain the current behaviour. We have not identified a functional problem attributable to inconsistent OCR spacing during our manual use and additional investigations. We will keep this potential source of errors in mind and reconsider its treatment if we encounter a relevant functional issue.
 
 #### A05 – Long assessment descriptions can be cut off in the course overview
 
@@ -213,7 +223,13 @@ When we entered 0 for the previously unresolved Ethics credits, the clear button
 
 Ferdinand reported in PR #3 that CourseCapture included the examination marker in the location and left «Prüfung?» unchecked for Introduction to Statistics for the Social Sciences. A separate capture of the same course worked correctly.
 
-In a constructed example, adding a single space before the closing bracket in `(Prüfung )` reproduced the behaviour. We still need to compare Ferdinand's original file on both systems to establish what happened in his case. Consider whether the interpretation should tolerate additional whitespace and cover this variation in an automated test.
+Our initial investigation considered inconsistent spacing as a possible explanation (A04). Ferdinand subsequently identified that Tesseract had recognised `(Prüfung)` as `(Prufung)`, which the original interpretation logic did not recognise as an examination marker.
+
+Justin processed Ferdinand's original PDF on his own system using the application before the correction introduced in PR #6. The examination was already classified correctly. An additional AI-assisted comparison of the OCR output and the original and revised interpretation logic confirmed that Tesseract recognised `(Prüfung)` with the umlaut on Justin's system.
+
+The different recognition results obtained from the same source document warrant further investigation of our respective OCR environments (A15).
+
+**Decision:** PR #6 extended examination recognition to accommodate the missing umlaut and introduced a corresponding automated regression test.
 
 #### A08 – Inconsistent examination information across source fields
 
@@ -231,7 +247,9 @@ A failed OCR attempt could produce the same result. Hiding the page would also r
 
 Many functions have a single-sentence docstring. For more complex functions, it can be difficult to tell which inputs they expect, what they guarantee and how they handle incomplete data.
 
-Each team member could review the functions in their area using the template's Google-style examples and Lecture 4's distinction between assumptions and guarantees. Keep simple descriptions where they already explain the behaviour adequately. See C03.
+For example, `_fields()` always includes the key `title` in the returned dictionary, even if no title was recognised. Other keys may be absent. This explains why `interpret()` can directly access `fields["title"]` while using `fields.get("Semester", [])` for potentially missing information. Documenting such guarantees allows us to understand and use a function without examining its implementation.
+
+**Decision:** Review and revise the docstrings in our respective areas following the Google-style convention established by the repository template and Lecture 4's distinction between assumptions and guarantees. Document relevant input conditions, return values, exceptional behaviour and significant side effects using `Args`, `Returns` and `Raises` where applicable. Retain concise descriptions where they already explain the behaviour adequately. See C03.
 
 #### A11 – Distribution of functionality between classes and standalone functions
 
@@ -253,11 +271,139 @@ The function currently calculates credits, checks semesters and missing informat
 
 Compare readability and independent testability with the additional functions and any repeated passes over the selection. Avoid splitting individual conditions into separate functions without a clear benefit. Consider A11 and A12 together with this proposal.
 
-<a name="potential-additions"></a>
+#### A14 – Interpretation of recurring appointments
 
-### A14 - The app cannot interpret "wöchentlich" date entries
 The app is currently not able to interpret date entries which read "weekly from [first date and place] instead of listing every course date. In these cases the app only takes the first date which is spelled out and ignores all the following course date which are implied by the "weekly". Examples of classes which were misread in this manner are the following: https://portal.unilu.ch/details?code=HS261635 and https://portal.unilu.ch/details?code=HS261293. 
 
+Automatically generating subsequent appointments would require assumptions about the duration of the recurrence, semester breaks and potential cancellations. In particular, the first appointment and the indication «wöchentlich» alone do not establish when the course ends. Incorrect assumptions could introduce appointments into the semester plan and calendar that do not actually take place.
+
+**Consider:** Recognise recurring appointment descriptions and inform students that subsequent appointments are missing. This also provides an additional argument for the previously identified option of allowing students to add appointments manually. Assess whether the benefit justifies the additional implementation effort or whether explicitly documenting the limitation is sufficient.
+
+#### A15 – Broader recognition of German special characters
+
+During the investigation of A07, Ferdinand identified that Tesseract recognised «Prüfung» as «Prufung». While his adjustment to the interpretation logic accommodates both representations, this raises the question of whether similar recognition errors could also affect other parts of our application.
+
+A constructed test using «Frühjahrssemester 2026» and «Fruhjahrssemester 2026» incorrectly triggered a mixed-semester warning. This particular problem can only occur if OCR recognises the same semester inconsistently across different captures. If the umlaut is consistently recognised or consistently omitted, the comparison still produces the correct result.
+
+Using AI assistance, we executed `scan()` on Ferdinand's original Statistics tutorial and Cybercrime PDFs and inspected the recognised words and reconstructed `Termin/e` entries before appointment interpretation. Tesseract recognised «wöchentlich» as «wochentlich» in the Statistics tutorial and correctly as «wöchentlich» in Cybercrime. Justin additionally verified the discrepancy in the application.
+
+The consequences depend on how the recognised information is subsequently used.
+
+| Example | Potential consequence |
+|---|---|
+| «Müller» → «Muller» | Incorrect spelling, functionally irrelevant to semester planning |
+| «Prüfung» → «Prufung» | Incorrect examination classification, observed and addressed in PR #6 |
+| «Frühjahrssemester» → «Fruhjahrssemester» | Incorrect mixed-semester warning, demonstrated in a constructed test |
+| «wöchentlich» → «wochentlich» | Potential failure of future recurrence recognition (A14) |
+
+**Consider:**
+
+- Investigate the underlying causes of differences in OCR results across captures and installations. The missing umlaut in «Prüfung» has so far only been observed by Ferdinand. Compare identical captures across our systems, including the installed Tesseract versions and language data.
+- Assess whether recognition variations affecting application logic require specific adjustments.
+- Consider standardising semester descriptions for comparison within `evaluate()` while preserving the original recognised information.
+- If implemented, include an automated test covering equivalent semester descriptions and genuinely different semesters.
+
+**Related to:** A04, A07 and A14.
+
+#### A16 – Robustness across different methods of creating course captures
+
+Our initial investigation and implementation were based on full-page screenshots of UniLU course detail pages. During subsequent testing, Ferdinand independently created course PDFs using Microsoft Print to PDF. This resulted in noticeable differences in text size, page layout, background colours and page breaks.
+
+Despite these differences, CourseCapture successfully extracted relevant course information from several of these documents. This is a promising indication that our approach can accommodate layout variations beyond those considered during development.
+
+The additional material also revealed a limitation in our interpretation of appointment information distributed across multiple lines (A19). Since long location descriptions can also extend across multiple lines in full-page screenshots, this finding is relevant to our intended input.
+
+**Decision:** Retain full-page screenshots preserving the original webpage layout as our intended input. We will document the additional findings as exploratory evidence of robustness. We do not intend to formally support Microsoft Print to PDF or systematically evaluate alternative capture methods.
+
+#### A17 – Guidance on creating suitable course captures
+
+The current README specifies that users should provide complete course captures in PDF or PNG format. However, it does not explain how suitable captures can be created. Different interpretations of this requirement can result in substantially different input documents, as observed in A16.
+
+**Decision:** Add brief instructions to the README explaining that users should capture the entire course detail page using a full-page screenshot function and preserve the original webpage layout.
+
+#### A18 – Robustness against variations in line breaks
+
+Information belonging to a single logical entry may be distributed across multiple visual lines depending on the length of its contents, available horizontal space and layout of the course capture. Consequently, even correctly recognised and reconstructed visual lines can lead to incorrect interpretation.
+
+The current implementation handles multiple lines differently depending on the information they contain.
+
+| Field | Current treatment |
+|---|---|
+| Course title | Combine lines into a single string |
+| Semester | Combine lines into a single string |
+| Lecturers | Preserve individual lines |
+| Contact | Combine lines before extracting email addresses |
+| Assessment | Recognise selected continuation patterns |
+| Appointments | Interpret individual lines as separate appointments, with an exception for standalone examination markers |
+
+Assessment alternatives and appointments are particularly relevant because an additional line may represent either a new entry or the continuation of an existing one. We have already identified examples where this distinction affects credit interpretation (A03) and appointment recognition (A19).
+
+**Consider:** Review whether the current treatment of multiple lines is appropriate for each field. Where necessary, investigate whether characteristics of the recognised information can help distinguish independent entries from continuations. A19 presents a concrete application of this approach to appointments.
+
+#### A19 – Distinguishing appointments from continuation lines
+
+In Ferdinand's Causal Analysis tutorial capture, nine appointment locations extend onto a second line containing «HSLU».
+
+```text
+Mi, 16.09.2026, 14:15 - 16:00 Uhr, Inseliquai 12b INQ Auditorium
+HSLU
+```
+
+CourseCapture correctly reconstructs the two visual lines but interprets the second line as an independent appointment. Across the entire capture, this results in 20 appointments instead of 11 and nine validation errors, preventing export.
+
+The current implementation explicitly accommodates examination markers appearing on a separate line. During our review, we questioned whether this exception was too specific to the examples used during development and whether a more general distinction between appointments and continuation lines would be preferable.
+
+**Consider:** Within `Termin/e`, identify whether a line contains at least one of the following appointment indicators:
+
+- A recognisable date.
+- A recognisable time.
+- The designation «Uhr».
+- An initial weekday abbreviation.
+
+If none is present and the preceding entry can reasonably be identified as an appointment, consider combining the lines before interpreting the appointment.
+
+This could accommodate both wrapped locations and separate examination markers. The existing examination recognition within `_appointment()` could then process the combined information, allowing us to remove the separate `EXAM.fullmatch(line)` condition in `interpret()`.
+
+A preliminary AI-assisted experiment temporarily applied a similar rule to the reconstructed appointment lines without modifying the implementation. The resulting appointment information was processed and evaluated using the existing application functions.
+
+| | Current implementation | Preliminary experiment |
+|---|---:|---:|
+| Expected appointments | 11 | 11 |
+| Generated appointments | 20 | 11 |
+| Additional incorrect appointments | 9 | 0 |
+| Validation errors | 9 | 0 |
+
+The proposed rule still requires evaluation. In particular, test incomplete appointment lines retaining only one of the four indicators to establish whether each safeguard prevents unintended combinations. Also verify that previously recognised appointments and standalone examination markers continue to be interpreted correctly.
+
+#### A20 – More consistent use of keyword arguments
+
+Several data structures are initialised using positional arguments, even when multiple parameters share the same data type. This makes it difficult to understand the assignment of values without consulting the corresponding class definition. Accidentally exchanging arguments of the same type may also remain undetected by static type checking.
+
+For example, `Course` receives the course title, semester, lecturers, contact information and assessment description as consecutive strings. Explicit keyword arguments make the relationship between the supplied values and the corresponding attributes directly visible.
+
+The benefit depends on the individual call. For example, replacing `interpret(pages)` with `interpret(pages=pages)` provides little additional information. Similarly, the repeated use of keyword arguments for individual OCR words can make it more difficult to compare the spatial arrangement of test data consisting of numerous word coordinates.
+
+**Decision:** Apply the following convention consistently throughout the application and automated tests.
+
+| Class | Argument convention |
+|---|---|
+| `Course` | Keyword arguments |
+| `Appointment` | Keyword arguments |
+| `Plan` | Keyword arguments |
+| `Event` | Keyword arguments |
+| `Capture` | Retain positional arguments |
+| `Page` | Retain positional arguments |
+| `Word` | Retain positional arguments |
+
+The selected changes are repetitive and follow a clearly defined convention. We intend to use AI assistance to apply them consistently across the relevant files and reduce manual editing effort. We will review the resulting changes and execute the existing automated checks to verify that the supplied values and application behaviour remain unchanged.
+
+#### A21 – Simplification of the assessment interpretation interface
+
+`_fields()` already provides the assessment information as a list of strings. In `interpret()`, these strings are joined using newline characters before being passed to `assessment_details()`, which immediately separates them again using `splitlines()`.
+
+**Consider:** Pass the list of strings directly to `assessment_details()` and combine the individual lines only where necessary to produce the final assessment text. Assess whether this simplifies the interface while preserving the interpretation of assessment alternatives, credit values and incomplete information.
+
+<a name="potential-additions"></a>
 
 #### Potential additional functionality
 
@@ -299,9 +445,21 @@ For example, `sample()` in `test_planning.py` constructs a course without loadin
 
 The two overlapping International Macroeconomics appointments on 14 December 2026 illustrate the benefit. The same prepared datetime values support chronological ordering, calculation of the exact overlap and calendar export.
 
-The applied course information remains authoritative. Each event references existing objects but stores calculated times. If the underlying times change, those calculated values can become outdated. CourseCapture rebuilds the plan and events after applied changes. This illustrates how mutability and shared references affect the design.
+Each `Event` references the corresponding `Course` and `Appointment` objects while storing separately calculated start and end times. If a developer directly modifies the underlying appointment times after evaluating a plan, the previously calculated values can become outdated.
+
+Declaring `Event` and `Plan` as frozen dataclasses prevents reassignment of their attributes but does not prevent changes to the mutable objects they reference.
+
+The current application workflow prevents students from introducing this inconsistency through the course editor. When students apply changes, CourseCapture replaces the corresponding course information and reruns the application. It then calls `evaluate()` again using the current courses, creating a new `Plan` and recalculating the events, credit total, notices and errors.
+
+This illustrates how consistency depends on the interaction between mutable objects, shared references and the application's evaluation workflow.
 
 `Plan` groups related results and could also support A12 and A13. Compare `Event` with the typed attributes and methods proposed in A11. Preserving invalid time strings offers little benefit on its own, and credits already belong to the course independently of appointment selection.
+
+#### B03 – Reconstruction of all source fields before selective interpretation
+
+The AI implementation reconstructs all identifiable source fields in `_fields()`, regardless of whether their contents are subsequently used by `interpret()`. For International Macroeconomics, this results in 20 dictionary entries, of which six are directly accessed during interpretation.
+
+**Decision:** Retain the current approach. Identifying neighbouring fields remains necessary to determine where relevant field contents end. Since OCR has already been performed, restricting the stored values would primarily introduce additional filtering logic. The current approach keeps spatial reconstruction independent of the application-specific selection of information.
 
 ### C – Observed deviations from course concepts and conventions
 
@@ -329,6 +487,14 @@ Here we collect questions arising during our project work that would benefit fro
 
 > In der Vorlesung wird empfohlen, ausserhalb einer Klasse ausschliesslich über Getter- und Setter-Methoden auf Attribute zuzugreifen. Unsere KI-generierte Ausgangsversion verwendet Python-Dataclasses mit direktem Attributzugriff. Was haltest du davon? Ewartest du eine konsequente Umsetzung der Getter- und Setter-Konvention oder wäre es auch sinnvoll, einfache Datenattribute direkt zugänglich zu lassen und gezielt relevante Operationen in Methoden zu sammeln, also eine Mischform zu machen. Vollständig getter setter macht irgendwie keinen sinn (viel mehr lines ohne Mehrwert) und funktioniert gar nicht vollständig (frozen=True) und wäre mit einigem an Aufwand verbunden
 
+Related entries include A11, B02, C01 and C02.
+
+#### D02 – Independent evaluation and distinction between development and evaluation material
+
+We distinguish between our original design and development material, additional captures from Ferdinand and Lea used to evaluate the AI-generated base case, and examples subsequently used to improve the implementation.
+
+Does the evaluation using previously unseen captures from Ferdinand and Lea sufficiently address the intended assessment of generalisability, or should we additionally evaluate the final implementation using independently selected captures? If so, what extent of additional evaluation would be appropriate?
+
 D03 - 
 >
 D04 - 
@@ -341,8 +507,6 @@ D07 -
 >
 D08 - 
 >
-
-Related entries include A11, B02, C01 and C02.
 
 ### E – Requirements and deviation review
 
