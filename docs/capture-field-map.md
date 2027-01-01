@@ -256,7 +256,7 @@ Compare readability and independent testability with the additional functions an
 <a name="potential-additions"></a>
 
 ### A14 - The app cannot interpret "wöchentlich" date entries
-The app is currently not able to interpret date entries whih read "weekly from [first date and place] instead of listing every course date. In these cases the app only takes the first date which is spelled out and ignores all the following course date which are implied by the "weekly"
+The app is currently not able to interpret date entries which read "weekly from [first date and place] instead of listing every course date. In these cases the app only takes the first date which is spelled out and ignores all the following course date which are implied by the "weekly". Examples of classes which were misread in this manner are the following: https://portal.unilu.ch/details?code=HS261635 and https://portal.unilu.ch/details?code=HS261293. 
 
 
 #### Potential additional functionality
