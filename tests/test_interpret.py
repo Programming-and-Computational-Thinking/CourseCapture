@@ -158,7 +158,6 @@ def test_bad_upload(name: str) -> None:
 
 def test_exam_marker_without_umlaut() -> None:
     """Recognise the exam marker when OCR drops the umlaut."""
-
     words = [
         Word("Termin/e", 0, 0, 100, 20),
         Word("16.12.2026", 300, 0, 100, 20),
